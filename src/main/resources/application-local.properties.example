@@ -1,0 +1,12 @@
+# Renombrá / copiá a application-local.properties (ese archivo está en .gitignore)
+# y activá el perfil local:
+#   ./mvnw spring-boot:run -Dspring-boot.run.profiles=local
+#
+# O exportá las variables de .env.example en tu shell / IDE.
+# Este archivo es solo documentación de overrides locales — sin secretos reales.
+
+# spring.datasource.url=jdbc:postgresql://localhost:5432/reservation-app
+# spring.datasource.username=postgres
+# spring.datasource.password=
+# app.jwt.secret=
+# app.cors.allowed-origins=http://localhost:4200
