@@ -1,5 +1,7 @@
 package dev.leogonzalez.reservation_backend.config;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
@@ -12,6 +14,7 @@ import dev.leogonzalez.reservation_backend.repository.UsuarioRepository;
 
 @Configuration
 public class BootstrapAdminConfig {
+    private static final Logger log = LoggerFactory.getLogger(BootstrapAdminConfig.class);
 
     @Bean
     CommandLineRunner bootstrapAdminUser(
@@ -25,9 +28,18 @@ public class BootstrapAdminConfig {
             }
             
             String u = username.trim();
-            // Antes solo se creaba admin si la tabla estaba vacía; si ya había otro usuario
-            // (p. ej. empleado), nunca existía admin y el login fallaba.
-            if (usuarioRepository.findByUsername(u).isPresent()) {
+            var existing = usuarioRepository.findByUsername(u)
+                    .or(() -> usuarioRepository.findByUsernameIgnoreCase(u));
+            if (existing.isPresent()) {
+                Usuario user = existing.get();
+                if (!passwordEncoder.matches(password, user.getPassword())) {
+                    user.setPassword(passwordEncoder.encode(password));
+                    user.setRol(RolUsuario.ADMIN);
+                    usuarioRepository.save(user);
+                    log.info("Updated password for existing admin user '{}'.", user.getUsername());
+                } else {
+                    log.info("Admin user '{}' already exists and password is valid.", user.getUsername());
+                }
                 return;
             }
             Usuario admin = new Usuario();
@@ -35,6 +47,7 @@ public class BootstrapAdminConfig {
             admin.setPassword(passwordEncoder.encode(password));
             admin.setRol(RolUsuario.ADMIN);
             usuarioRepository.save(admin);
+            log.info("Created default admin user '{}'.", u);
         };
     }
 }
