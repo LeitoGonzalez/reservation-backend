@@ -7,7 +7,6 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.Lob;
 import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
@@ -27,8 +26,7 @@ public class TipoHabitacion {
     @Column(name = "nombre_tipo_h", nullable = false, length = 120)
     private String nombreTipoH;
 
-    @Lob
-    @Column(name = "descripcion_tipo_h", nullable = false)
+    @Column(name = "descripcion_tipo_h", nullable = false, columnDefinition = "TEXT")
     private String descripcionTipoH;
 
     @Column(name = "capacidad_tipo_h", nullable = false)
